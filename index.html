@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#132c21">
+<title>CourtLog — Padel practice journal</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap top-inner">
+  <a class="brand" href="./" aria-label="CourtLog home"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#dcf37c"/><path d="M10 10h16v16H10zM18 10v16M10 18h16" stroke="#132c21" stroke-width="1.7" fill="none"/></svg>CourtLog</a>
+  <span>PADEL PRACTICE JOURNAL</span>
+</div></header>
+<main id="main" class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <div class="hero-copy"><p class="eyebrow">THE PRACTICE BOOK</p><h1 id="title">Make the next<br>shot count.</h1><p>Track a drill, keep one useful cue, and see which shots are getting more consistent.</p></div>
+    <svg class="court" width="310" height="190" viewBox="0 0 310 190" fill="none" aria-hidden="true"><rect x="14" y="20" width="282" height="150" rx="18" stroke="currentColor"/><path d="M72 20v150m84-150v150m82-150v150M72 95h166" stroke="currentColor"/><path d="M68 130C115 50 169 153 221 53" stroke="#ddf385" stroke-width="2" stroke-dasharray="4 7"/><circle cx="220" cy="53" r="8" fill="#ddf385"/><circle cx="68" cy="130" r="4" fill="#ddf385"/></svg>
+  </section>
+  <div class="boards">
+    <section class="panel log-panel" aria-labelledby="log-title">
+      <p class="eyebrow">01 / LOG A DRILL</p><h2 id="log-title">Practice session</h2><p class="hint">One skill per entry. Count the shots that met your goal.</p>
+      <form id="session-form">
+        <div class="fields">
+          <label>Date <input required id="date" type="date" min="2020-01-01" max="2099-12-31"></label>
+          <label>Skill <select id="skill"><option value="smash">Smash</option><option value="volley">Volley</option><option value="serve">Serve</option><option value="lob">Lob</option></select></label>
+          <label>Attempts <input required id="attempted" type="number" min="1" max="500" step="1" value="20"></label>
+          <label>On target <input required id="landed" type="number" min="0" max="500" step="1" placeholder="0"></label>
+        </div>
+        <label class="note-label">Technique cue <span class="optional">Optional</span><textarea id="note" rows="3" maxlength="160" placeholder="E.g. Get under the lob before swinging."></textarea></label>
+        <button class="primary" type="submit">Save session <span aria-hidden="true">↗</span></button>
+      </form>
+      <p class="hint privacy">Your entries stay in this browser. No account required.</p>
+    </section>
+    <section class="panel progress-panel" aria-labelledby="progress-title">
+      <div class="section-head"><div><p class="eyebrow">02 / REVIEW YOUR FORM</p><h2 id="progress-title">Skill progress</h2></div><label class="compact" for="filter">Skill filter<select id="filter"><option value="smash">Smash</option><option value="volley">Volley</option><option value="serve">Serve</option><option value="lob">Lob</option></select></label></div>
+      <div class="toggle" role="group" aria-label="Session source"><button type="button" id="mine" aria-pressed="false">My sessions</button><button type="button" id="demo" aria-pressed="true">Demo data</button></div>
+      <p id="source-note" class="hint">Fictional sessions to show how progress is displayed.</p>
+      <div class="stats" aria-label="Skill statistics"><div><small>On-target rate</small><strong id="rate">—</strong></div><div><small>Sessions</small><strong id="count">0</strong></div><div><small>Attempts</small><strong id="attempts-stat">0</strong></div></div>
+      <div class="chart-head"><h3>Recent sessions</h3><small>ON TARGET</small></div>
+      <ul class="chart" id="chart" aria-label="On-target percentage per session"></ul>
+      <p id="chart-empty" class="hint" hidden>No sessions for this skill yet.</p>
+    </section>
+  </div>
+  <section class="panel history-panel" aria-labelledby="history-title">
+    <div class="section-head"><div><p class="eyebrow">03 / TAKE NOTES</p><h2 id="history-title">Session history</h2></div><span class="badge" id="history-badge">Fictional examples</span></div>
+    <ul class="history" id="history"></ul><p id="history-empty" class="hint" hidden>Saved sessions and technique cues will appear here.</p>
+  </section>
+  <p class="sr-only" id="announce" role="status"></p>
+</main>
+<footer class="wrap footer">COURTLOG <span>Build consistency, one drill at a time.</span></footer>
+</body>
+</html>
