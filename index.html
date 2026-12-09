@@ -30,7 +30,10 @@
           <label>On target <input required id="landed" type="number" min="0" max="500" step="1" placeholder="0"></label>
         </div>
         <label class="note-label">Technique cue <span class="optional">Optional</span><textarea id="note" rows="3" maxlength="160" placeholder="E.g. Get under the lob before swinging."></textarea></label>
-        <button class="primary" type="submit">Save session <span aria-hidden="true">↗</span></button>
+        <div class="form-actions">
+          <button class="primary" type="submit" id="save-session"><span id="save-label">Save session</span> <span aria-hidden="true">↗</span></button>
+          <button type="button" id="cancel-edit" hidden>Cancel edit</button>
+        </div>
       </form>
       <p class="hint privacy">Your entries stay in this browser. No account required.</p>
     </section>

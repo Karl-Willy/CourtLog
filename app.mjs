@@ -1,9 +1,9 @@
-import { EXAMPLES, SKILLS, skillSessions, summary, validSession } from './model.mjs';
+import { EXAMPLES, SKILLS, skillSessions, summary, updateSession, validSession } from './model.mjs';
 
 const byId = id => document.getElementById(id);
 const refs = Object.fromEntries(['session-form', 'date', 'skill', 'attempted', 'landed', 'note', 'filter',
   'mine', 'demo', 'source-note', 'rate', 'count', 'attempts-stat', 'chart', 'chart-empty',
-  'history', 'history-empty', 'history-badge', 'announce'].map(id => [id, byId(id)]));
+  'history', 'history-empty', 'history-badge', 'announce', 'log-title', 'save-label', 'cancel-edit'].map(id => [id, byId(id)]));
 const key = 'courtlog.sessions.v1';
 let sessions = [];
 let storageWarning = '';
@@ -15,6 +15,7 @@ try {
   storageWarning = ' Saved records could not be loaded from this browser.';
 }
 let source = sessions.length ? 'mine' : 'demo';
+let editingId = null;
 if (sessions.length) refs.filter.value = [...sessions].sort((a,b) => b.date.localeCompare(a.date))[0].skill;
 
 function today() {
@@ -69,12 +70,57 @@ function render() {
     const details = node('div');
     details.append(node('strong', SKILLS[s.skill]));
     if (s.note) details.append(node('span', s.note, 'cue'));
-    row.append(time, details, node('span', s.landed + ' / ' + s.attempted + ' on target', 'result'));
+    const actions = node('div', undefined, 'history-actions');
+    actions.append(node('span', s.landed + ' / ' + s.attempted + ' on target', 'result'));
+    if (!demo) {
+      const edit = node('button', 'Edit', 'edit-session');
+      edit.type = 'button';
+      edit.dataset.sessionId = s.id;
+      edit.setAttribute('aria-label', 'Edit ' + SKILLS[s.skill] + ' session on ' + dateLong.format(asDate(s)));
+      edit.addEventListener('click', () => startEdit(s));
+      actions.append(edit);
+    }
+    row.append(time, details, actions);
     return row;
   }));
 }
 
+function startEdit(session) {
+  editingId = session.id;
+  for (const field of ['date', 'skill', 'attempted', 'landed', 'note']) {
+    refs[field].value = session[field];
+  }
+  validateCounts();
+  refs['log-title'].textContent = 'Edit practice session';
+  refs['save-label'].textContent = 'Save changes';
+  refs['cancel-edit'].hidden = false;
+  refs.date.focus();
+}
+
+function stopEditing() {
+  editingId = null;
+  refs['session-form'].reset();
+  refs.date.value = today();
+  refs.landed.setCustomValidity('');
+  refs['log-title'].textContent = 'Practice session';
+  refs['save-label'].textContent = 'Save session';
+  refs['cancel-edit'].hidden = true;
+}
+
+function focusEditButton(id) {
+  [...refs.history.querySelectorAll('.edit-session')].find(button => button.dataset.sessionId === id)?.focus();
+}
+
+refs['cancel-edit'].addEventListener('click', () => {
+  const id = editingId;
+  stopEditing();
+  focusEditButton(id);
+  if (document.activeElement === document.body) refs.date.focus();
+  refs.announce.textContent = 'Edit cancelled.';
+});
+
 for (const mode of ['mine', 'demo']) refs[mode].addEventListener('click', () => {
+  if (mode === 'demo' && editingId !== null) stopEditing();
   source = mode; render();
 });
 refs.filter.addEventListener('change', render);
@@ -89,7 +135,7 @@ refs['session-form'].addEventListener('submit', event => {
   validateCounts();
   if (!refs['session-form'].reportValidity()) return;
   const session = {
-    id: globalThis.crypto?.randomUUID?.() ?? String(Date.now()),
+    id: editingId ?? globalThis.crypto?.randomUUID?.() ?? String(Date.now()),
     date: refs.date.value, skill: refs.skill.value, attempted: refs.attempted.valueAsNumber,
     landed: refs.landed.valueAsNumber, note: refs.note.value.trim(),
   };
@@ -97,19 +143,34 @@ refs['session-form'].addEventListener('submit', event => {
     refs.announce.textContent = 'This session could not be saved. Check the date and counts.';
     return;
   }
-  sessions = [session, ...sessions];
+  const isEdit = editingId !== null;
+  if (isEdit) {
+    // Keep the existing ID so correcting a drill never creates a second record.
+    const updated = updateSession(sessions, session.id, session);
+    if (updated === sessions) {
+      refs.announce.textContent = 'This session is no longer available to edit.';
+      return;
+    }
+    sessions = updated;
+    stopEditing();
+  } else {
+    sessions = [session, ...sessions];
+  }
   try {
     localStorage.setItem(key, JSON.stringify(sessions));
     storageWarning = '';
   } catch {
     storageWarning = ' Browser storage is unavailable; this entry will be lost on reload.';
   }
-  refs.landed.value = '';
-  refs.note.value = '';
+  if (!isEdit) {
+    refs.landed.value = '';
+    refs.note.value = '';
+  }
   refs.filter.value = session.skill;
   source = 'mine';
   render();
-  refs.announce.textContent = SKILLS[session.skill] + ' session logged.' + storageWarning;
+  if (isEdit) focusEditButton(session.id);
+  refs.announce.textContent = SKILLS[session.skill] + (isEdit ? ' session updated.' : ' session logged.') + storageWarning;
 });
 
 render();

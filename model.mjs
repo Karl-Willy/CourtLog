@@ -10,6 +10,14 @@ export function validSession(s) {
     typeof s.note === 'string' && s.note.length <= 160;
 }
 
+export function updateSession(sessions, id, changes) {
+  const current = sessions.find(session => session.id === id);
+  if (!current) return sessions;
+  const edited = { ...current, ...changes, id };
+  if (!validSession(edited)) return sessions;
+  return sessions.map(session => session.id === id ? edited : session);
+}
+
 export function skillSessions(sessions, skill) {
   return sessions.filter(s => s.skill === skill).sort((a, b) => b.date.localeCompare(a.date));
 }

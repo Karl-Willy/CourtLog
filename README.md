@@ -2,7 +2,7 @@
 
 A small, mobile-friendly padel journal. Log a drill, track on-target shots, and keep the technique cue you want to remember next time.
 
-**Try it:** the app opens on fictional Smash data. Switch to another skill, then record your own session with 20 attempts and 12 on target. The view switches to **My sessions** and shows 60% if it is your first entry.
+**Try it:** the app opens on fictional Smash data. Switch to another skill, then record your own session with 20 attempts and 12 on target. The view switches to **My sessions** and shows 60% if it is your first entry. Choose **Edit** in Session history to fix the counts or update your technique cue. Choose **Cancel edit** to leave it unchanged. The fictional examples are read-only.
 
 ![CourtLog showing fictional smash practice and the drill entry form](courtlog.webp)
 

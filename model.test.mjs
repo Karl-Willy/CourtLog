@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EXAMPLES, skillSessions, summary, validSession } from './model.mjs';
+import { EXAMPLES, skillSessions, summary, updateSession, validSession } from './model.mjs';
 
 const example = {id:'one', date:'2026-02-24', skill:'smash', attempted: 20, landed: 10, note:'Use a split step.'};
 
@@ -26,4 +26,14 @@ test('skill filter sorts newest first without changing the original list', () =>
   const collection = [example,{...example,date:'2026-02-26'},{...example,skill:'lob'}];
   assert.deepEqual(skillSessions(collection,'smash').map(s => s.date), ['2026-02-26','2026-02-24']);
   assert.equal(collection[0].date, '2026-02-24');
+});
+
+test('editing keeps the ID and updates one record without mutating the original', () => {
+  const original = {id: 'drill', date: '2026-06-12', skill: 'smash', attempted: 20, landed: 12, note: ''};
+  const sessions = [original];
+  const next = updateSession(sessions, 'drill', {id: 'wrong-id', landed: 15, note: 'Earlier contact'});
+  assert.deepEqual(next, [{...original, landed: 15, note: 'Earlier contact'}]);
+  assert.equal(original.landed, 12);
+  assert.equal(updateSession(sessions, 'missing', {landed: 15}), sessions);
+  assert.equal(updateSession(sessions, 'drill', {landed: 21}), sessions);
 });
